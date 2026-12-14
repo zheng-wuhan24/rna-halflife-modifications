@@ -70,14 +70,15 @@ def build_features(df):
 
         records.append(record)
 
-    counts = Counter()
+    kmer_rows = []
     for idx in keep:
         sequence = str(df.loc[idx, "sequence"]).upper().replace("T", "U")
-        counts.update(sequence[i:i + 3] for i in range(len(sequence) - 2))
-    total = max(1, sum(counts.values()))
-    kmer = pd.DataFrame(
-        [{("k3_" + k): counts.get(k, 0) / total for k in TRINUCLEOTIDES} for _ in keep]
-    )
+        counts = Counter(sequence[i:i + 3] for i in range(len(sequence) - 2))
+        total = max(1, sum(counts.values()))
+        kmer_rows.append(
+            {("k3_" + k): counts.get(k, 0) / total for k in TRINUCLEOTIDES}
+        )
+    kmer = pd.DataFrame(kmer_rows)
 
     base = pd.DataFrame(records).fillna(0)
     features = pd.concat([base.reset_index(drop=True), kmer.reset_index(drop=True)], axis=1)
